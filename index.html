@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Morning dashboard demo</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1c33);--ink:light-dark(#14213a,#eef3f8);--soft:light-dark(#5b6270,#b4bfce);--line:light-dark(#d9dfe7,#2c3f5f);--head:light-dark(#183360,#122a52);--teal:light-dark(#00728b,#5cc4da);--cream:light-dark(#fcecc9,#4a3c1a);--creamink:light-dark(#3d2a12,#fcecc9);--red:light-dark(#b9302d,#ff9a97);--plane:light-dark(#eef4f6,#172b4b);--btn:light-dark(#183360,#5cc4da);--btnink:light-dark(#fff,#0e1c33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Aptos,"Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--head);color:#fff;padding-block:26px 22px}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.08;margin:0 0 8px;font-weight:600}
+header p{margin:0;max-width:62ch;color:#d5e0ec}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px;font-weight:600}h3{font-size:17px;margin:0;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pick{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{padding:8px 6px;line-height:1.2;font-weight:500}
+.seg button[aria-pressed=true],.go{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:600}
+.why{display:grid;gap:4px 32px;padding-block:16px;max-width:70ch}.why b{color:var(--teal)}
+.screen{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.top{background:var(--plane);padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+.flags{display:flex;flex-wrap:wrap;gap:8px}
+.flag{background:var(--cream);color:var(--creamink);border-radius:20px;padding:3px 12px;font-size:14px;font-weight:600}.flag.n{background:none;box-shadow:inset 0 0 0 1px var(--soft);color:var(--ink)}
+.body{padding:6px 16px 16px}
+.it{display:block;padding:7px 0}.it small,.meta{color:var(--soft);font-size:14px}
+.late{color:var(--red);font-weight:600}
+.need::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:7px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--teal)}
+.key{font-size:14px;color:var(--soft);margin:0 0 28px}
+/* grid */
+.g{display:grid;grid-template-columns:140px repeat(4,minmax(0,1fr))}
+.g>*{border-top:1px solid var(--line);padding:8px 12px 8px 0}.g .h{border:0;font-weight:600;color:var(--teal);padding-top:12px}.g .c+.c{padding-left:12px;border-left:1px solid var(--line)}
+.g .c:nth-child(5n+1){border-left:0;padding-left:0}
+.g .c{font-size:15px;line-height:1.35}.g .it{padding:3px 0}.off{color:var(--soft)}
+.m{display:none}
+details{border-top:1px solid var(--line)}summary{list-style:none;cursor:pointer;min-height:48px;padding:10px 0;display:grid;align-items:center}
+summary::-webkit-details-marker{display:none}
+details .it{border-top:1px dashed var(--line)}
+.m summary{grid-template-columns:minmax(0,1fr) repeat(4,44px);gap:4px}
+.n{text-align:center;font-variant-numeric:tabular-nums}.cell{border-radius:6px;background:var(--plane);padding:6px 0;text-align:center;font-weight:600;font-size:15px}.cell.z{background:none;color:var(--soft);font-weight:400}.cell.hot{background:var(--red);color:var(--bg)}
+.mh{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,44px);gap:4px;font-size:13px;color:var(--soft);padding:10px 0 6px;text-align:center;line-height:1.15;align-items:end}
+/* timeline */
+.day{font-weight:600;color:var(--teal);padding:16px 0 4px;font-size:17px}
+.r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:9px 0}.r time{color:var(--soft);font-size:14px;padding-top:2px;font-variant-numeric:tabular-nums}
+.r.ck{background:var(--cream);color:var(--creamink);margin-inline:-16px;padding-inline:16px}.r.ck *{color:inherit}
+/* needs */
+.big{background:var(--head);color:#fff;margin:0 -16px;padding:14px 16px 8px}.big .it{border-top:1px solid #ffffff33}.big small{color:#d5e0ec}.big .late{color:#ffb3b0}
+.ckb{background:var(--cream);color:var(--creamink);margin:0 -16px;padding:12px 16px 6px}.ckb small{color:inherit}
+.p summary{grid-template-columns:minmax(0,1fr) 20px;gap:10px}.p summary::after{content:"+";font-size:20px;text-align:center;color:var(--teal)}.p[open] summary::after{content:"\2212"}
+.big.hot{background:light-dark(#8f2522,#7a2220)}.big .rule{display:block;border-top:1px solid #ffffff33;padding:8px 0;color:#f3e3e2;font-size:14px}.sec{margin:26px 0 2px;font-size:19px;color:var(--teal)}.sec+.meta{margin:0 0 6px}.p summary h3{font-size:16px}
+.r.sug{grid-template-columns:70px minmax(0,1fr) auto;background:var(--plane);border:1px dashed var(--teal);border-radius:8px;padding:8px 6px 8px 8px;margin:4px 0}.mv{display:flex;gap:4px}.mv button{padding:0;width:44px}.mv button:disabled{opacity:.35}
+@media(min-width:900px){.two{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}}@media(max-width:600px){.mv{flex-direction:column}}.mv button{height:44px;align-self:center}
+.quiet{margin:-4px 0 12px}
+/* linked */
+.vt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.vt button{border:0;border-radius:0;border-bottom:3px solid transparent;padding:10px 6px;line-height:1.25;font-weight:600;background:none}.vt small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.vt [aria-pressed=true]{border-bottom-color:var(--teal);color:var(--teal);background:var(--plane)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}.chips button{flex:none;font-size:14px;padding:4px 12px;border-radius:22px}
+.chips [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:600}.chips [aria-pressed=true] .late{color:inherit}
+.lb{padding:4px 16px 18px}.note4{margin:12px 0 0}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border-top:1px solid var(--line)}.li:first-of-type{border-top:0}
+.li .o{border:0;background:none;text-align:left;padding:8px 6px;border-radius:6px;line-height:1.35}.li .o:hover b,.blk:hover b{text-decoration:underline}.li .o b,.blk b{font-weight:500}.li small{color:var(--soft);font-size:14px}
+.li .a{font-size:14px;padding:4px 10px;color:var(--teal);font-weight:600}.li .in4{font-size:14px;color:var(--teal);font-weight:600;border:0;background:none;padding:4px 6px}
+.li.on{background:var(--plane);box-shadow:inset 3px 0 var(--teal);border-radius:6px}
+.fire4{background:light-dark(#8f2522,#7a2220);color:#fff;margin:0 -16px 4px;padding:12px 16px 6px}.fire4.no{background:var(--head)}.fire4 .li{border-color:#ffffff33}.fire4 .li small,.fire4 .rule{color:#f3e3e2}.fire4 .late{color:#ffb3b0}.fire4 .a,.fire4 .in4{background:none;border-color:#ffffff88;color:#fff}.fire4 .li.on{background:#ffffff1f;box-shadow:inset 3px 0 #fff}.fire4 .rule{display:block;font-size:14px;border-top:1px solid #ffffff33;padding:8px 0}
+.fire4 button:focus-visible{outline-color:#fff}
+.row4{width:100%;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) repeat(4,minmax(44px,.4fr));gap:4px 10px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 4px;background:none}.row4.hd{font-size:13px;color:var(--soft);border:0;line-height:1.15;align-items:end}.row4.hd span:nth-child(n+3){text-align:center}
+.row4[aria-expanded=true] .cell:not(.hot){background:var(--bg)}.row4[aria-expanded=true]{padding-inline:10px 4px;background:var(--plane);box-shadow:inset 3px 0 var(--teal)}
+.hrs{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px}.hrs i{display:block;height:12px;border-radius:3px;background:var(--teal)}
+.ex{padding:0 8px 12px;background:var(--plane);box-shadow:inset 3px 0 var(--teal)}.ex .li.on{background:var(--bg)}
+.cal{position:relative;margin:10px 0 0 62px;border-left:1px solid var(--line)}.cal .hr{position:absolute;left:0;right:0;border-top:1px solid var(--line)}.cal .hr span{position:absolute;right:calc(100% + 8px);top:-.75em;font-size:13px;color:var(--soft);white-space:nowrap}
+.bk{position:absolute;left:6px;right:0;display:flex;align-items:stretch;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--soft)}.bk.w{border:1px dashed var(--teal);background:var(--plane)}.bk.on{border:2px solid var(--teal)}
+.blk{flex:1;border:0;background:none;text-align:left;padding:3px 10px;line-height:1.25;border-radius:0;min-height:0}.blk b,.blk small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blk small{color:var(--soft);font-size:13px}
+.bk .ar{border:0;border-left:1px solid var(--line);border-radius:0;width:40px;padding:0;min-height:0;background:none}.bk .ar:disabled{opacity:.3}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(520px,100vw);max-width:none;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0a162acc}
+dialog:focus{outline:none}
+.ph{position:sticky;top:0;background:var(--head);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.ph button{background:none;border-color:#ffffff88;color:#fff}
+.pb{padding:16px 16px 40px}.pb h2{overflow-wrap:anywhere}.pb dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:10px 0 14px;font-size:15px}.pb dt{color:var(--soft)}.pb dd{margin:0}
+.msg{border-block:1px solid var(--line);padding:14px 0;white-space:pre-line}.wy{background:var(--plane);border-radius:10px;padding:12px 14px;margin:16px 0}.wy.c{background:var(--cream);color:var(--creamink)}.wy.c .meta{color:inherit}
+.wy label{display:block;font-weight:600;margin:10px 0 4px}.wy select{font:inherit;min-height:44px;width:100%;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.screen{overflow:clip}.lk4 .pick{position:static}.lk4 .vt{position:sticky;top:0;z-index:4;background:var(--bg)}
+@media(max-width:760px){.li .in4{max-width:86px;line-height:1.25;text-align:right}.lb{padding-inline:14px}.fire4{margin-inline:-14px;padding-inline:14px}.chips{padding-inline:14px}.row4{grid-template-columns:repeat(4,minmax(0,1fr))}.row4>:nth-child(1){grid-column:1/3}.row4>:nth-child(2){grid-column:3/5}.seg{grid-template-columns:1fr 1fr}}
+/* test */
+.test{background:var(--plane);padding-block:32px}.opts[hidden]{display:none!important}.opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.opts button{min-width:64px}
+.q{font-size:19px;font-weight:600;margin:10px 0 0}
+#bar{position:sticky;top:0;z-index:6;background:var(--cream);color:var(--creamink);padding-block:10px;display:none}#bar button{color:var(--ink)}
+.testing #bar{display:block}.testing .pick,.testing .why,.testing header,.testing .test,.testing .say,.testing .key,.testing .quiet{display:none}
+.res{display:grid;grid-template-columns:130px minmax(0,1fr) 84px;gap:8px 10px;align-items:center;margin:16px 0;max-width:640px}.res i{display:block;height:20px;background:var(--teal);border-radius:3px}
+.say{padding-block:30px 48px}.say p{max-width:64ch;margin:4px 0 12px}
+@media(max-width:760px){.g{display:none}.m{display:block}.body{padding-inline:14px}.big,.ckb,.r.ck{margin-inline:-14px;padding-inline:14px}.seg button{font-size:15px}}
+
+.screen{margin:0 auto;border:0;border-radius:0}.lk4{padding-bottom:40px}
+.bar4{background:var(--head);color:#fff;padding-block:10px}.bar4 .in{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between}.bar4 h1{font-size:22px;margin:0}.bar4 p{font-size:14px}
+@media(min-width:1000px){.screen{border-inline:1px solid var(--line)}}@media(max-width:760px){.demo{padding:0}.bar4 .in{padding-inline:14px}}
+</style></head><body class="lk4">
+<header class="bar4"><div class="in"><h1>Morning dashboard</h1><p>Demo. Every item, person and email is made up.</p></div></header>
+<main class="in demo"><section class="screen" id="screen" aria-label="Dashboard"><div id="lk"></div></section></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=['CMT','BaaS','2026 Projects','Think AI Development','AI Vendors','AI Training','Think HR','Not on your list'];
+const D=['Today, Tue Jan 12','Tomorrow, Wed Jan 13','Thu Jan 14','Fri Jan 15','Next week, Tue Jan 19','Next week, Thu Jan 21'];
+// project, day, time, kind, text, detail, flag: n needs you, l late, u urgent words, c check
+const W=[[
+[0,0,'8:30 AM','Meeting','Station status call','30 min'],
+[0,0,'','Task','Send the station checklist','4 days late, was due Jan 8','l'],
+[0,1,'','Task','Playbook section 4','Due'],
+[0,2,'','Milestone','Harbor City station cutover',''],
+[1,0,'','Waiting on Sam','Site photos','Due today'],
+[1,1,'10:00 AM','Meeting','Lakeview station kickoff','1 hour, not answered yet'],
+[1,3,'','Task','Air chain test plan','Due'],
+[2,2,'2:00 PM','Meeting','Year-end write-up review','1 hour'],
+[3,0,'2:00 PM','Meeting','Skill review with Dana','30 min'],
+[3,0,'','Email','Priya asks which prompts to keep','Answer by 5 PM today','n'],
+[4,1,'11:00 AM','Meeting','Northwind AI demo','45 min'],
+[5,3,'','Task','Module 2 quiz','Due'],
+[6,0,'','Task','Confirm your 2027 goals form','Due today','n'],
+[6,2,'1:00 PM','Meeting','Benefits session','Optional'],
+[7,0,'12:00 PM','Meeting','Industry webinar','1 hour'],
+[7,1,'','Email','Building badge renewal','Reply by tomorrow'],
+[7,3,'12:30 PM','Meeting','Team lunch',''],
+[0,5,'','Task','Closeout package, final copy','Due'],
+[1,4,'','Milestone','Lakeview station cutover',''],
+[3,4,'','Task','Second draft of the team skill','Due'],
+[5,5,'','Task','Course certificate','Due'],
+[0,0,'3:30 PM','Meeting','Prep for Friday','Maybe CMT. The invite is empty.','c'],
+[1,1,'','Email','Quick question from Sam','CMT or BaaS? It names neither.','c'],
+[1,0,'','Email','Power at the Lakeview site','Sam wrote "serious situation, need this today"','u']]];
+const low=t=>/^(Due|Answer|Reply|Optional|Maybe)/.test(t)?t[0].toLowerCase()+t.slice(1):t;
+const mins=t=>{if(!t)return -1;const m=t.match(/(\d+):(\d+) (.)/);return(m[1]%12+(m[3]=='P'?12:0))*60+ +m[2]};
+const fmt=m=>`${(m/60|0)%12||12}:${String(m%60).padStart(2,'0')} ${m<720?'AM':'PM'}`;
+const B=[['Lee Park','Daily call on the station moves.\n\nAgenda: where each station stands, what is stuck, who does what next.','CMT is in the invite','Accepted','Lee Park, Sam Ortiz, you'],
+['Planner','Station checklist for Harbor City.\n\nPlanned for Jan 8. Not marked done.','The task sits in the CMT plan'],
+['Planner','Write section 4 of the playbook, the handover steps.','Playbook is one of your CMT words, and the task sits in the CMT plan'],
+['Your list','Harbor City moves to the new setup on this day.','It is on the Milestones sheet of your list'],
+['Sam Ortiz','You asked Sam for the Lakeview site photos.\n\nI can\'t see whether Sam has finished it.','Lakeview is one of your BaaS words'],
+['Sam Ortiz','First call with the Lakeview station team.\n\n1. Who is who\n2. Dates\n3. What we need from the station','Lakeview is one of your BaaS words','Not answered yet','Sam Ortiz, Rosa Diaz, you'],
+['Planner','Write the test plan for the new air chain.','The task sits in the BaaS plan'],
+['Alex Kim','Go through the year-end write-ups together.','Year-end write-ups is on your list','Accepted','Alex Kim, you'],
+['Dana Reyes','Look at the first version of the team skill and agree what to change.','Claude skill is one of your words','Accepted','Dana Reyes, you'],
+['Priya Nair','Hi Joe,\n\nWe have nine prompts in the shared space and room for five. Which ones should we keep?\n\nI close the list at 5 today.\n\nPriya','Priya writes about the shared Claude space'],
+['Northwind','Demo of the Northwind note taker, with time for questions.','Northwind is on your list as a vendor','Accepted','Northwind, you'],
+['Planner','Take the quiz for module 2 of the AI course.','AI course is one of your words'],
+['Think HR','Please confirm your goals for 2027 in the form by the end of January 12.','It comes from HR'],
+['Think HR','Questions and answers about the 2027 benefits. Optional.','It comes from HR','Not answered yet','All staff'],
+['Broadcast Weekly','Webinar: what is next for local stations.','Nothing in it fits a project on your list','Accepted','You'],
+['Front desk','Your building badge ends on Friday. Reply by Wednesday if you want to keep it.','Nothing in it fits a project on your list'],
+['Lee Park','Lunch with the team. The place is still open.','Nothing in it fits a project on your list','Accepted','The team'],
+['Planner','Final copy of the closeout package.','The task sits in the CMT plan'],
+['Your list','Lakeview moves to the new setup on this day.','It is on the Milestones sheet of your list'],
+['Planner','Second draft, after the review with Dana.','Team skill is one of your words'],
+['Planner','Send HR the certificate for the AI course.','AI course is one of your words'],
+['Sam Ortiz','The invite has no text.','The invite is empty. Sam works on CMT and BaaS, and Friday is a CMT day','Accepted','Sam Ortiz, you'],
+['Sam Ortiz','Hey, do you have the latest numbers? I want to show them on Friday.\n\nSam','It names no project. Sam works on CMT and BaaS'],
+['Sam Ortiz','Joe,\n\nThe power at the Lakeview site is down and the crew is standing around. This is a serious situation, need this today: who do we call at the utility?\n\nSam','Lakeview is one of your BaaS words']];
+let S;const reset=()=>{S={x:W[0].map((x,i)=>({i,p:x[0],d:x[1],t:x[2],k:x[3],n:x[4],s:x[5],f:x[6]||'',b:B[i]})),v:'now',p:-1,on:-1,say:''};S.o=S.x.filter(x=>/[nlu]/.test(x.f)).sort((a,b)=>rk(a)-rk(b)).map(x=>x.i)};
+const rk=x=>x.f=='u'?0:x.f=='l'?1:x.k=='Email'?2:3,hot=x=>x.p<7&&/[lu]/.test(x.f),mt=x=>x.k=='Meeting',can=x=>/Task|Email/.test(x.k),lenOf=x=>mt(x)?(/hour/.test(x.s)||x.i==13?60:+(x.s.match(/(\d+) min/)||[0,30])[1]):x.k=='Email'?30:60;
+const VW=[['now',"What's pressing",'Decide'],['proj','My projects','See the balance'],['day','My day','Place the work']];
+const slots=()=>{const M=S.x.filter(x=>mt(x)&&x.d==0).map(x=>({x,a:mins(x.t),b:mins(x.t)+lenOf(x)})).sort((a,b)=>a.a-b.a),o=[],q=S.o.map(i=>S.x[i]);let t=510,k=0;for(const m of [...M,{a:1020,b:1020}]){while(k<q.length&&t+lenOf(q[k])<=m.a){o.push({x:q[k],a:t,b:t+=lenOf(q[k]),w:1});k++}if(m.x)o.push(m);t=Math.max(t,m.b)}return{o,miss:q.slice(k)}};
+const dn=x=>D[x.d].replace(/^(Today|Tomorrow|Next week), /,'').replace(/^(...) (.*)/,'$1 $2');
+const li=(x,sl,o={})=>{const at=sl.o.find(z=>z.x==x&&z.w),pl=S.o.includes(x.i);return`<div class="li${S.on==x.i?' on':''}"><button class="o${/[nlu]/.test(x.f)&&!o.nod?' need':''}" data-open="${x.i}"><b>${o.time&&x.t?x.t+' ':''}${esc(x.n)}</b><br><small>${o.nop?'':P[x.p]+', '}${esc(x.k)}${o.day?', '+dn(x):''}${x.s?`, <span class="${/[lu]/.test(x.f)?'late':''}">${esc(low(x.s))}</span>`:''}</small></button>${can(x)?pl?`<button class="in4" data-go="day" data-on="${x.i}">${at?'Planned '+fmt(at.a):'Did not fit'}</button>`:`<button class="a" data-add="${x.i}">Plan it</button>`:'<span></span>'}</div>`};
+const sum=p=>{const a=S.x.filter(x=>x.p==p&&x.f!='c'),c=(t,g)=>{const k=a.filter(g).length;return k?`${k} ${t}`:''},l=x=>/Task|Milestone|Email/.test(x.k);return[c('late',x=>x.f=='l'),c('urgent',x=>x.f=='u'),c('due today',x=>x.d==0&&x.f=='n'),c('due this week',x=>x.d>0&&x.d<4&&l(x)),c('due next week',x=>x.d>3&&l(x))].filter(Boolean)};
+const V={now:sl=>{const f=S.x.filter(hot).sort((a,b)=>rk(a)-rk(b)),q=x=>S.p<0||x.p==S.p,n=S.x.filter(x=>/[nlu]/.test(x.f)&&!hot(x)&&q(x)),du=(a,b)=>S.x.filter(x=>x.d>=a&&x.d<=b&&/Task|Milestone|Email/.test(x.k)&&x.f!='c'&&q(x)).sort((a,b)=>a.d-b.d),ch=S.x.filter(x=>x.f=='c'),none='<p class="meta">Nothing found.</p>';
+return`<div class="fire4${f.length?'':' no'}"><h3>On fire right now</h3>${f.map(x=>li(x,sl,{nod:1})).join('')||'<p>Nothing met the rule in what I could read.</p>'}<span class="rule">All fires show here, whichever project you pick. Not checked: your LargeBroadcaster mailbox and Teams.</span></div><div class="two"><div><h3 class="sec">What needs you today</h3>${n.map(x=>li(x,sl)).join('')||none}${ch.length?`<h3 class="sec">Check these</h3><p class="meta">Open one to put it in the right project.</p>${ch.map(x=>li(x,sl,{day:1,time:1})).join('')}`:''}</div><div><h3 class="sec">Due this week</h3>${du(1,3).map(x=>li(x,sl,{day:1})).join('')||none}<h3 class="sec">Due next week</h3>${du(4,5).map(x=>li(x,sl,{day:1})).join('')||none}</div></div>`},
+proj:sl=>{const h=P.map((_,p)=>sl.o.filter(z=>z.x.p==p).reduce((a,z)=>a+z.b-z.a,0)),mx=Math.max(...h,60),hr=m=>m?`${+(m/60).toFixed(1)} h`:'0 h',best=h.indexOf(Math.max(...h)),z=P.slice(0,7).filter((_,p)=>!h[p]);
+return`<p class="meta note4">Today most of your time goes to <b>${P[best]}</b> (${hr(h[best])}).${z.length?` No time today for ${z.join(', ').replace(/, ([^,]*)$/,' or $1')}.`:''} How healthy a project is stays your call.</p><div class="row4 hd"><span>Project, by priority</span><span>Your time today</span><span>Today</span><span>Tomor&shy;row</span><span>Rest of week</span><span>Next week</span></div>${P.map((n,p)=>{const a=S.x.filter(x=>x.p==p),c=g=>{const k=a.filter(g),ht=k.some(x=>/[nlu]/.test(x.f));return`<span class="cell${k.length?ht?' hot':'':' z'}">${k.length}</span>`},op=S.p==p;return`<button class="row4" data-p="${p}" aria-expanded="${op}"><span><b>${p<7?p+1+'. ':''}${n}</b><br><span class="meta">${sum(p).join(', ')||'Nothing due'}</span></span><span class="hrs"><i style="width:${h[p]/mx*100}%"></i><span>${hr(h[p])}</span></span>${c(x=>x.d==0)}${c(x=>x.d==1)}${c(x=>x.d==2||x.d==3)}${c(x=>x.d>3)}</button>${op?`<div class="ex">${a.sort((x,y)=>x.d-y.d||mins(x.t)-mins(y.t)).map(x=>li(x,sl,{nop:1,day:1,time:1})).join('')}</div>`:''}`}).join('')}<p class="meta">A red square holds something that needs you today.</p>`},
+day:sl=>{const px=1.75,q=x=>S.p<0||x.p==S.p,tr=S.x.filter(x=>can(x)&&!S.o.includes(x.i)&&x.f!='c'&&q(x)).sort((a,b)=>rk(a)-rk(b)||a.d-b.d||a.p-b.p),rest=S.x.filter(x=>x.d>0&&!can(x)&&q(x)).sort((a,b)=>a.d-b.d||mins(a.t)-mins(b.t));
+return`<div class="two"><div><h3 class="sec">Today, hour by hour</h3><p class="meta">Dashed blocks are your work, placed around your meetings. Nothing is booked, and the lengths are guesses.</p>${sl.miss.length?`<p class="late">Did not fit before 5:00 PM: ${sl.miss.map(x=>esc(x.n)).join(', ')}.</p>`:''}<div class="cal" style="height:${510*px+2}px">${[540,600,660,720,780,840,900,960,1020].map(m=>`<div class="hr" style="top:${(m-510)*px}px"><span>${fmt(m).replace(':00','')}</span></div>`).join('')}${sl.o.map(z=>{const k=S.o.indexOf(z.x.i);return`<div class="bk${z.w?' w':''}${S.on==z.x.i||S.p==z.x.p?' on':''}" style="top:${(z.a-510)*px+1}px;height:${(z.b-z.a)*px-3}px"><button class="blk" data-open="${z.x.i}"><b>${esc(z.x.n)}</b><small>${fmt(z.a)}, ${z.x.f=='c'?'check the project':P[z.x.p]}</small></button>${z.w?`<button class="ar" data-mv="${k}" data-s="-1" aria-label="Move ${esc(z.x.n)} earlier"${k?'':' disabled'}>\u2191</button><button class="ar" data-mv="${k}" data-s="1" aria-label="Move ${esc(z.x.n)} later"${k<S.o.length-1?'':' disabled'}>\u2193</button>`:''}</div>`}).join('')}</div></div><div><h3 class="sec">Not placed yet</h3><p class="meta">Plan it puts a piece of work in the next free gap.</p>${tr.map(x=>li(x,sl,{day:1})).join('')||'<p class="meta">Nothing left to place.</p>'}<h3 class="sec">Meetings and milestones ahead</h3>${rest.map(x=>li(x,sl,{day:1,time:1})).join('')||'<p class="meta">Nothing found.</p>'}</div></div>`}};
+const draw=()=>{if(!S)reset();const sl=slots(),f=S.x.filter(hot),bx=$('chips')?.scrollLeft||0;$('lk').innerHTML=`<div class="top"><h3>Tuesday, January 12</h3><div class="flags"><span class="flag">${f.length} on fire</span><span class="flag n">${S.o.length-sl.miss.length} planned today</span></div></div><div class="vt">${VW.map(v=>`<button data-v="${v[0]}" aria-pressed="${S.v==v[0]}">${v[1]}<small>${v[2]}</small></button>`).join('')}</div><div class="chips" id="chips" role="group" aria-label="Project"><button data-p="-1" aria-pressed="${S.p<0}">All projects</button>${P.map((n,p)=>{const l=sum(p).filter(t=>/late|urgent/.test(t)).join(', ');return`<button data-p="${p}" aria-pressed="${S.p==p}">${n}${l?` <span class="late">${l}</span>`:''}</button>`}).join('')}</div><div class="lb">${V[S.v](sl)}</div>`;$('chips').scrollLeft=bx};
+const swap=(fn,sel)=>{const y=scrollY;fn();draw();scrollTo(0,y);if(sel)$('lk')?.querySelector(sel)?.focus({preventScroll:true})};
+const jump=(v,on)=>{S.v=v;S.on=on??S.on;draw();const e=$('lk').querySelector('.bk.on,.li.on')||$('lk');if(on!=null){const t=[...$('lk').querySelectorAll('[data-open="'+on+'"]')].find(b=>b.offsetParent);(t||e).scrollIntoView({block:'center'});t?.focus({preventScroll:true})}};
+const place=i=>{if(!S.o.includes(i))S.o.push(i)};
+const panel=(i,msg='')=>{const x=S.x[i],m=mt(x),sl=slots(),at=sl.o.find(z=>z.x==x&&z.w),pl=S.o.includes(i),dg=$('dlg'),out=/Email|Meeting/.test(x.k);
+const cl=m&&sl.o.find(z=>z.x!=x&&!z.w&&x.d==0&&z.a<mins(x.t)+lenOf(x)&&z.b>mins(x.t));
+dg.innerHTML=`<div class="ph"><b>${m?'Invite':esc(x.k)}</b><button id="cl">Close</button></div><div class="pb"><h2 id="dt">${esc(x.n)}</h2><dl>${m?`<dt>When</dt><dd>${dn(x)}, ${x.t} to ${fmt(mins(x.t)+lenOf(x))}</dd><dt>From</dt><dd>${x.b[0]}</dd><dt>Invited</dt><dd>${x.b[4]}</dd><dt>Your answer</dt><dd>${x.b[3]}</dd>`:`<dt>${x.k=='Email'||x.b[0]=='Think HR'?'From':x.k.startsWith('Waiting')?'With':'Source'}</dt><dd>${x.b[0]}</dd>${x.k=='Email'?'<dt>To</dt><dd>You</dd>':''}${x.f=='l'?'':`<dt>${x.k=='Email'?'Sent':'Date'}</dt><dd>${x.k=='Email'?'Tue Jan 12, 7:40 AM':dn(x)}</dd>`}`}${x.s&&!m?`<dt>Note</dt><dd class="${/[lu]/.test(x.f)?'late':''}">${esc(x.s)}</dd>`:''}${pl?`<dt>In your plan</dt><dd>${at?fmt(at.a)+' today':'Did not fit today'}</dd>`:''}</dl><div class="msg">${esc(x.b[1])}</div>
+<div class="acts">${can(x)?pl?`<button class="go" data-pgo="day">See it in my day</button><button data-un="1">Take out of my day</button>`:`<button class="go" data-ad="1">Plan it today</button>`:''}<button data-pgo="proj">See the project</button>${out?'<button id="ol">Open in Outlook</button>':''}</div>${out?`<p class="meta">${m?'Accept or decline in Outlook. This page can only read.':'Reply in Outlook. This page can only read.'}</p>`:''}<p id="om" class="meta" aria-live="polite">${msg}</p>
+<div class="wy${x.f=='c'?' c':''}"><b>${x.f=='c'?'Please check: maybe '+P[x.p]:x.p==7?'Why it is not on your list':'Why it is under '+P[x.p]}</b><br>${esc(x.b[2])}.<label for="fx">Put it in another project</label><select id="fx">${P.map((n,p)=>`<option value="${p}"${p==x.p?' selected':''}>${n}</option>`).join('')}</select>${x.f=='c'?`<div class="acts"><button id="yes">${P[x.p]} is right</button></div>`:''}</div></div>`;
+if(!dg.open){dg.showModal();document.documentElement.style.overflow='hidden'}dg.tabIndex=-1;dg.focus();
+const fix=p=>{x.p=p;if(x.f=='c'){x.f='';x.s='project set by you'}swap(()=>{S.on=i});panel(i,`Moved to ${P[p]} in all three views. In the real one, Claude also gives you the row to add to your list, so the next run gets it right.`)};
+$('cl').onclick=()=>dg.close();$('fx').onchange=e=>fix(+e.target.value);if($('yes'))$('yes').onclick=()=>fix(x.p);
+if($('ol'))$('ol').onclick=()=>{$('om').textContent='In the real one, this opens the '+(m?'invite':'email')+' in Outlook on the web. This one is made up, so there is nothing to open.'};
+dg.querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{S.on=i;if(b.dataset.pgo=='proj')S.p=x.p;dg.dataset.j=1;dg.close();jump(b.dataset.pgo,i)});
+dg.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{swap(()=>{place(i);S.on=i});panel(i)});dg.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{swap(()=>{S.o=S.o.filter(k=>k!=i)});panel(i)})};
+$('dlg').addEventListener('close',()=>{document.documentElement.style.overflow='';if($('dlg').dataset.j){delete $('dlg').dataset.j;return}const t=S&&[...document.querySelectorAll('#lk [data-open="'+S.on+'"]')].find(b=>b.offsetParent);t?.focus({preventScroll:true})});
+$('dlg').addEventListener('click',e=>{if(e.target==$('dlg'))$('dlg').close()});
+$('screen').addEventListener('click',e=>{const b=e.target.closest('#lk button');if(!b)return;const g=b.dataset;
+if(g.open!=null){swap(()=>{S.on=+g.open});panel(+g.open)}else if(g.add!=null){swap(()=>{place(+g.add);S.on=+g.add},'[data-go][data-on="'+g.add+'"],[data-open="'+g.add+'"]')}else if(g.go)jump(g.go,+g.on);
+else if(g.v){S.v=g.v;swap(()=>{},'[data-v="'+g.v+'"]')}else if(g.p!=null)swap(()=>{S.p=S.p==+g.p?-1:+g.p},(b.closest('.chips')?'.chips ':'.row4')+'[data-p="'+g.p+'"]');
+else if(g.mv!=null){const i=+g.mv,j=i+ +g.s;swap(()=>{S.on=S.o[i];[S.o[i],S.o[j]]=[S.o[j],S.o[i]]},'[data-mv="'+j+'"][data-s="'+g.s+'"]')}});
+
+draw();
+}</script></body></html>
