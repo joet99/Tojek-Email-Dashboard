@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Morning dashboard demo</title>
+<title>Winston Day Planner</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -97,7 +97,7 @@ dialog:focus{outline:none}
 .bar4{background:var(--head);color:#fff;padding-block:10px}.bar4 .in{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between}.bar4 h1{font-size:22px;margin:0}.bar4 p{font-size:14px}
 @media(min-width:1000px){.screen{border-inline:1px solid var(--line)}}@media(max-width:760px){.demo{padding:0}.bar4 .in{padding-inline:14px}}
 </style></head><body class="lk4">
-<header class="bar4"><div class="in"><h1>Morning dashboard</h1><p>Demo. Every item, person and email is made up.</p></div></header>
+<header class="bar4"><div class="in"><h1>Winston Day Planner</h1><p>Demo. Every item, person and email is made up.</p></div></header>
 <main class="in demo"><section class="screen" id="screen" aria-label="Dashboard"><div id="lk"></div></section></main>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <script>{
@@ -159,7 +159,7 @@ const B=[['Lee Park','Daily call on the station moves.\n\nAgenda: where each sta
 ['Sam Ortiz','Joe,\n\nThe power at the Lakeview site is down and the crew is standing around. This is a serious situation, need this today: who do we call at the utility?\n\nSam','Lakeview is one of your BaaS words']];
 let S;const reset=()=>{S={x:W[0].map((x,i)=>({i,p:x[0],d:x[1],t:x[2],k:x[3],n:x[4],s:x[5],f:x[6]||'',b:B[i]})),v:'now',p:-1,on:-1,say:''};S.o=S.x.filter(x=>/[nlu]/.test(x.f)).sort((a,b)=>rk(a)-rk(b)).map(x=>x.i)};
 const rk=x=>x.f=='u'?0:x.f=='l'?1:x.k=='Email'?2:3,hot=x=>x.p<7&&/[lu]/.test(x.f),mt=x=>x.k=='Meeting',can=x=>/Task|Email/.test(x.k),lenOf=x=>mt(x)?(/hour/.test(x.s)||x.i==13?60:+(x.s.match(/(\d+) min/)||[0,30])[1]):x.k=='Email'?30:60;
-const VW=[['now',"What's pressing",'Decide'],['proj','My projects','See the balance'],['day','My day','Place the work']];
+const VW=[['now','Winston Says','Assess the Situation'],['proj','Project View','Priority and Status'],['day','Day Planner','Plan and Execute']];
 const slots=()=>{const M=S.x.filter(x=>mt(x)&&x.d==0).map(x=>({x,a:mins(x.t),b:mins(x.t)+lenOf(x)})).sort((a,b)=>a.a-b.a),o=[],q=S.o.map(i=>S.x[i]);let t=510,k=0;for(const m of [...M,{a:1020,b:1020}]){while(k<q.length&&t+lenOf(q[k])<=m.a){o.push({x:q[k],a:t,b:t+=lenOf(q[k]),w:1});k++}if(m.x)o.push(m);t=Math.max(t,m.b)}return{o,miss:q.slice(k)}};
 const dn=x=>D[x.d].replace(/^(Today|Tomorrow|Next week), /,'').replace(/^(...) (.*)/,'$1 $2');
 const li=(x,sl,o={})=>{const at=sl.o.find(z=>z.x==x&&z.w),pl=S.o.includes(x.i);return`<div class="li${S.on==x.i?' on':''}"><button class="o${/[nlu]/.test(x.f)&&!o.nod?' need':''}" data-open="${x.i}"><b>${o.time&&x.t?x.t+' ':''}${esc(x.n)}</b><br><small>${o.nop?'':P[x.p]+', '}${esc(x.k)}${o.day?', '+dn(x):''}${x.s?`, <span class="${/[lu]/.test(x.f)?'late':''}">${esc(low(x.s))}</span>`:''}</small></button>${can(x)?pl?`<button class="in4" data-go="day" data-on="${x.i}">${at?'Planned '+fmt(at.a):'Did not fit'}</button>`:`<button class="a" data-add="${x.i}">Plan it</button>`:'<span></span>'}</div>`};
@@ -177,7 +177,7 @@ const place=i=>{if(!S.o.includes(i))S.o.push(i)};
 const panel=(i,msg='')=>{const x=S.x[i],m=mt(x),sl=slots(),at=sl.o.find(z=>z.x==x&&z.w),pl=S.o.includes(i),dg=$('dlg'),out=/Email|Meeting/.test(x.k);
 const cl=m&&sl.o.find(z=>z.x!=x&&!z.w&&x.d==0&&z.a<mins(x.t)+lenOf(x)&&z.b>mins(x.t));
 dg.innerHTML=`<div class="ph"><b>${m?'Invite':esc(x.k)}</b><button id="cl">Close</button></div><div class="pb"><h2 id="dt">${esc(x.n)}</h2><dl>${m?`<dt>When</dt><dd>${dn(x)}, ${x.t} to ${fmt(mins(x.t)+lenOf(x))}</dd><dt>From</dt><dd>${x.b[0]}</dd><dt>Invited</dt><dd>${x.b[4]}</dd><dt>Your answer</dt><dd>${x.b[3]}</dd>`:`<dt>${x.k=='Email'||x.b[0]=='Think HR'?'From':x.k.startsWith('Waiting')?'With':'Source'}</dt><dd>${x.b[0]}</dd>${x.k=='Email'?'<dt>To</dt><dd>You</dd>':''}${x.f=='l'?'':`<dt>${x.k=='Email'?'Sent':'Date'}</dt><dd>${x.k=='Email'?'Tue Jan 12, 7:40 AM':dn(x)}</dd>`}`}${x.s&&!m?`<dt>Note</dt><dd class="${/[lu]/.test(x.f)?'late':''}">${esc(x.s)}</dd>`:''}${pl?`<dt>In your plan</dt><dd>${at?fmt(at.a)+' today':'Did not fit today'}</dd>`:''}</dl><div class="msg">${esc(x.b[1])}</div>
-<div class="acts">${can(x)?pl?`<button class="go" data-pgo="day">See it in my day</button><button data-un="1">Take out of my day</button>`:`<button class="go" data-ad="1">Plan it today</button>`:''}<button data-pgo="proj">See the project</button>${out?'<button id="ol">Open in Outlook</button>':''}</div>${out?`<p class="meta">${m?'Accept or decline in Outlook. This page can only read.':'Reply in Outlook. This page can only read.'}</p>`:''}<p id="om" class="meta" aria-live="polite">${msg}</p>
+<div class="acts">${can(x)?pl?`<button class="go" data-pgo="day">See it in Day Planner</button><button data-un="1">Take out of Day Planner</button>`:`<button class="go" data-ad="1">Plan it today</button>`:''}<button data-pgo="proj">See it in Project View</button>${out?'<button id="ol">Open in Outlook</button>':''}</div>${out?`<p class="meta">${m?'Accept or decline in Outlook. This page can only read.':'Reply in Outlook. This page can only read.'}</p>`:''}<p id="om" class="meta" aria-live="polite">${msg}</p>
 <div class="wy${x.f=='c'?' c':''}"><b>${x.f=='c'?'Please check: maybe '+P[x.p]:x.p==7?'Why it is not on your list':'Why it is under '+P[x.p]}</b><br>${esc(x.b[2])}.<label for="fx">Put it in another project</label><select id="fx">${P.map((n,p)=>`<option value="${p}"${p==x.p?' selected':''}>${n}</option>`).join('')}</select>${x.f=='c'?`<div class="acts"><button id="yes">${P[x.p]} is right</button></div>`:''}</div></div>`;
 if(!dg.open){dg.showModal();document.documentElement.style.overflow='hidden'}dg.tabIndex=-1;dg.focus();
 const fix=p=>{x.p=p;if(x.f=='c'){x.f='';x.s='project set by you'}swap(()=>{S.on=i});panel(i,`Moved to ${P[p]} in all three views. In the real one, Claude also gives you the row to add to your list, so the next run gets it right.`)};
