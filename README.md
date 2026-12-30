@@ -2,7 +2,7 @@
 
 Winston Day Planner is a demo of a morning dashboard for project managers. I wanted one page that answers the questions I ask at the start of every day: Is anything on fire? Where does each project stand? What needs me today, and how do I plan my day to get it done?
 
-**[Try the live demo](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/)**
+**[Try the live demo](https://joet99.github.io/Tojek-Email-Dashboard/)**
 
 ## Three views that work together
 
